@@ -1,0 +1,15 @@
+{
+  "name": "voltvault-platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix blockchain install && npm --prefix backend install && npm --prefix frontend install",
+    "compile": "cd blockchain && npx hardhat compile",
+    "test:contracts": "cd blockchain && npx hardhat test",
+    "node": "cd blockchain && npx hardhat node",
+    "deploy:local": "cd blockchain && npx hardhat run scripts/deploy.ts --network localhost && npx hardhat run scripts/seed.ts --network localhost",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build:all": "cd blockchain && npx hardhat compile && cd ../backend && npm run build && cd ../frontend && npm run build"
+  }
+}

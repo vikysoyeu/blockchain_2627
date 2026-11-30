@@ -1,0 +1,14 @@
+node_modules/
+dist/
+artifacts/
+cache/
+typechain-types/
+*.db
+*.db-wal
+*.db-shm
+.env
+backend/storage/uploads/
+backend/storage/ipfs/*
+!backend/storage/ipfs/.gitkeep
+backend/storage/db/*
+!backend/storage/db/.gitkeep
