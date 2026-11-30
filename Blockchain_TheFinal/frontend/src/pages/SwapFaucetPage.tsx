@@ -26,7 +26,7 @@ export function SwapFaucetPage() {
         vusd: Number(formatEther(vusdR)).toFixed(2),
       });
     } catch {
-      // ignore if node offline
+      // ignore offline
     }
   }, []);
 
@@ -57,12 +57,12 @@ export function SwapFaucetPage() {
   async function handleFaucet() {
     if (!signer) return connect();
     setBusy(true);
-    const id = pushToast({ type: "pending", title: "Đang nhận 5,000 VUSD từ Vòi Testnet..." });
+    const id = pushToast({ type: "pending", title: "Đang nhận 5,000 VUSD..." });
     try {
       const { vusd } = getContractSet(signer);
       await (await vusd.faucet()).wait();
       await refreshBalances();
-      updateToast(id, { type: "success", title: "Đã nhận 5,000 VUSD!" });
+      updateToast(id, { type: "success", title: "Đã nhận 5,000 VUSD" });
     } catch (err) {
       updateToast(id, { type: "error", title: "Nhận VUSD thất bại", description: parseWeb3Error(err) });
     } finally {
@@ -74,7 +74,7 @@ export function SwapFaucetPage() {
     if (!signer || !account) return connect();
     if (!inputAmount || Number(inputAmount) <= 0) return;
     setBusy(true);
-    const id = pushToast({ type: "pending", title: "Đang hoán đổi qua AMM Pool..." });
+    const id = pushToast({ type: "pending", title: "Đang hoán đổi..." });
     try {
       const { dex, vusd } = getContractSet(signer);
       const amt = parseEther(inputAmount);
@@ -83,15 +83,15 @@ export function SwapFaucetPage() {
       } else {
         const allowance = (await vusd.allowance(account, DEPLOYED.contracts.VoltSwapDEX)) as bigint;
         if (allowance < amt) {
-          updateToast(id, { title: "Đang cấp quyền VUSD cho DEX..." });
+          updateToast(id, { title: "Đang cấp quyền VUSD..." });
           await (await vusd.approve(DEPLOYED.contracts.VoltSwapDEX, MaxUint256)).wait();
         }
-        updateToast(id, { title: "Xác nhận đổi VUSD sang ETH..." });
+        updateToast(id, { title: "Đang đổi VUSD sang ETH..." });
         await (await dex.vusdToEth(amt)).wait();
       }
       await refreshBalances();
       await loadPool();
-      updateToast(id, { type: "success", title: "Hoán đổi thành công!", description: `Nhận ~${quote}` });
+      updateToast(id, { type: "success", title: "Hoán đổi thành công", description: `Nhận ~${quote}` });
     } catch (err) {
       updateToast(id, { type: "error", title: "Hoán đổi thất bại", description: parseWeb3Error(err) });
     } finally {
@@ -101,24 +101,21 @@ export function SwapFaucetPage() {
 
   return (
     <PageTransition>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-12 gap-6">
-        <div className="md:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-sm">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div className="md:col-span-7 rounded-[28px] border border-slate-200/70 bg-white p-7 space-y-5">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-display font-extrabold text-slate-900">Sàn Swap AMM (ETH &harr; VUSD)</h1>
-              <p className="text-xs text-slate-500">Bể thanh khoản hằng tích x*y=k (phí LP 0.3%)</p>
-            </div>
+            <h1 className="text-2xl font-display font-semibold tracking-tight text-slate-900">Hoán đổi</h1>
             <button
               onClick={loadPool}
-              className="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-900"
+              className="p-2 rounded-full border border-slate-200/80 text-slate-500 hover:text-slate-900"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 space-y-2">
+          <div className="rounded-2xl bg-[#F8FAFC] p-5 space-y-2">
             <div className="flex justify-between text-xs text-slate-500">
-              <span>Từ ({direction === "ethToVusd" ? "ETH" : "VUSD"})</span>
+              <span>{direction === "ethToVusd" ? "ETH" : "VUSD"}</span>
               <span className="font-mono">
                 Số dư: {direction === "ethToVusd" ? `${ethBalance} ETH` : `${vusdBalance} VUSD`}
               </span>
@@ -129,65 +126,61 @@ export function SwapFaucetPage() {
               step="0.1"
               value={inputAmount}
               onChange={(e) => setInputAmount(e.target.value)}
-              className="w-full bg-transparent text-2xl font-mono font-bold text-slate-900 focus:outline-none"
+              className="w-full bg-transparent text-3xl font-mono font-semibold text-slate-900 focus:outline-none"
             />
           </div>
 
-          <div className="flex justify-center -my-2 relative z-10">
+          <div className="flex justify-center -my-3 relative z-10">
             <button
               onClick={() => setDirection((d) => (d === "ethToVusd" ? "vusdToEth" : "ethToVusd"))}
-              className="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#3290D2] text-[#3290D2] shadow-sm transition-colors"
+              className="p-2.5 rounded-full bg-white border border-slate-200 text-[#3290D2] shadow-sm hover:scale-105 transition-transform"
             >
               <ArrowDownUp className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 space-y-2">
+          <div className="rounded-2xl bg-[#F8FAFC] p-5 space-y-2">
             <div className="flex justify-between text-xs text-slate-500">
-              <span>Ước tính nhận ({direction === "ethToVusd" ? "VUSD" : "ETH"})</span>
+              <span>{direction === "ethToVusd" ? "VUSD" : "ETH"}</span>
               <span className="font-mono">
                 Số dư: {direction === "ethToVusd" ? `${vusdBalance} VUSD` : `${ethBalance} ETH`}
               </span>
             </div>
-            <p className="text-2xl font-mono font-bold text-[#3290D2]">{quote}</p>
+            <p className="text-3xl font-mono font-semibold text-[#3290D2]">{quote}</p>
           </div>
 
           <button
             disabled={busy}
             onClick={handleSwap}
-            className="w-full py-3 rounded-xl bg-[#EB2F33] hover:bg-[#D12327] disabled:opacity-50 text-white font-bold text-sm transition-colors shadow-md shadow-[#EB2F33]/20"
+            className="w-full py-3.5 rounded-full bg-[#EB2F33] hover:bg-[#D12327] disabled:opacity-50 text-white font-medium text-sm transition-colors"
           >
-            {account ? (busy ? "Đang hoán đổi..." : "Hoán đổi ngay") : "Kết nối ví để Swap"}
+            {account ? (busy ? "Đang xử lý..." : "Hoán đổi ngay") : "Kết nối ví"}
           </button>
 
-          <div className="pt-3 border-t border-slate-100 flex justify-between text-xs font-mono text-slate-500">
-            <span>Thanh khoản ETH: {reserves.eth}</span>
-            <span>Thanh khoản VUSD: {reserves.vusd}</span>
+          <div className="pt-3 border-t border-slate-100 flex justify-between text-xs font-mono text-slate-400">
+            <span>Pool ETH: {reserves.eth}</span>
+            <span>Pool VUSD: {reserves.vusd}</span>
           </div>
         </div>
 
-        <div className="md:col-span-5 rounded-2xl border border-[#3290D2]/30 bg-white p-6 flex flex-col justify-between space-y-5 shadow-sm">
-          <div className="space-y-3">
-            <div className="w-11 h-11 rounded-xl bg-[#EBF5FC] border border-[#3290D2]/30 text-[#3290D2] flex items-center justify-center">
-              <Droplets className="w-6 h-6" />
+        <div className="md:col-span-5 rounded-[28px] border border-slate-200/70 bg-white p-7 flex flex-col justify-between space-y-6">
+          <div className="space-y-4">
+            <div className="w-11 h-11 rounded-2xl bg-[#EBF5FC] text-[#3290D2] flex items-center justify-center">
+              <Droplets className="w-5 h-5" />
             </div>
-            <h2 className="text-xl font-display font-bold text-slate-900">Vòi cấp VUSD Testnet</h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Nhận ngay <strong>5,000 VUSD</strong> (stablecoin nội bộ chuẩn ERC-20) trực tiếp về ví MetaMask để đặt cọc
-              thuê thiết bị hoặc mua đứt ký gửi.
-            </p>
-            <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-3.5 text-xs font-mono space-y-1">
-              <div className="text-slate-500">Số dư VUSD hiện tại</div>
-              <div className="text-lg font-bold text-[#3290D2]">{vusdBalance} VUSD</div>
+            <h2 className="text-2xl font-display font-semibold tracking-tight text-slate-900">Nhận VUSD</h2>
+            <div className="rounded-2xl bg-[#F8FAFC] p-5 space-y-1">
+              <div className="text-xs text-slate-500">Số dư hiện tại</div>
+              <div className="text-2xl font-mono font-semibold text-[#3290D2]">{vusdBalance} VUSD</div>
             </div>
           </div>
 
           <button
             disabled={busy}
             onClick={handleFaucet}
-            className="w-full py-3 rounded-xl bg-[#3290D2] hover:bg-[#2576B0] disabled:opacity-50 text-white font-bold text-sm transition-colors"
+            className="w-full py-3.5 rounded-full bg-[#3290D2] hover:bg-[#2576B0] disabled:opacity-50 text-white font-medium text-sm transition-colors"
           >
-            {account ? "Nhận 5,000 VUSD miễn phí" : "Kết nối ví để nhận"}
+            {account ? "Nhận 5,000 VUSD" : "Kết nối ví"}
           </button>
         </div>
       </div>

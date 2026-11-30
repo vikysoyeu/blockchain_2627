@@ -55,7 +55,7 @@ export function InspectorDashboard() {
   async function ensureJwt(): Promise<string> {
     if (token) return token;
     const issued = await signIn();
-    if (!issued) throw new Error("Cần ký xác thực SIWE");
+    if (!issued) throw new Error("Cần xác thực ví");
     return issued;
   }
 
@@ -64,14 +64,14 @@ export function InspectorDashboard() {
     setBusy(true);
     const id = pushToast({
       type: "pending",
-      title: approve ? "Đang lưu biên bản QA lên IPFS & Phê duyệt..." : "Đang từ chối thiết bị...",
+      title: approve ? "Đang phê duyệt..." : "Đang từ chối...",
     });
     try {
       const jwt = await ensureJwt();
       const checklist = getChecklist(device.tokenId);
       const notes =
         qaNotes[device.tokenId]?.trim() ||
-        (approve ? "Đã kiểm tra đủ 5 hạng mục kỹ thuật, phần cứng đạt chuẩn." : "Không đạt kiểm tra kỹ thuật.");
+        (approve ? "Đạt tiêu chuẩn kiểm định." : "Không đạt tiêu chuẩn.");
       const report = await apiFetch<{ cid: string }>(
         "/api/ipfs/metadata",
         {
@@ -95,9 +95,9 @@ export function InspectorDashboard() {
       }
       await syncBackend();
       await load();
-      updateToast(id, { type: "success", title: approve ? "Đã phê duyệt đạt chuẩn QA!" : "Đã từ chối thiết bị" });
+      updateToast(id, { type: "success", title: approve ? "Đã phê duyệt" : "Đã từ chối" });
     } catch (err) {
-      updateToast(id, { type: "error", title: "Kiểm định thất bại", description: parseWeb3Error(err) });
+      updateToast(id, { type: "error", title: "Thất bại", description: parseWeb3Error(err) });
     } finally {
       setBusy(false);
     }
@@ -108,14 +108,14 @@ export function InspectorDashboard() {
     setBusy(true);
     const pct = awardPct[disputeId] ?? 50;
     const bps = pct * 100;
-    const id = pushToast({ type: "pending", title: `Đang thực thi phán quyết #${disputeId} (${pct}% về Khách)...` });
+    const id = pushToast({ type: "pending", title: `Đang phân xử #${disputeId}...` });
     try {
       await (await getContractSet(signer).escrow.resolveDispute(disputeId, bps)).wait();
       await syncBackend();
       await load();
-      updateToast(id, { type: "success", title: "Đã phân xử tranh chấp On-Chain!" });
+      updateToast(id, { type: "success", title: "Đã phân xử" });
     } catch (err) {
-      updateToast(id, { type: "error", title: "Phân xử thất bại", description: parseWeb3Error(err) });
+      updateToast(id, { type: "error", title: "Thất bại", description: parseWeb3Error(err) });
     } finally {
       setBusy(false);
     }
@@ -124,71 +124,64 @@ export function InspectorDashboard() {
   return (
     <PageTransition>
       <RoleGuard require="inspector">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-display font-extrabold text-slate-900">Bàn Kiểm Định QA &amp; Trọng Tài</h1>
-              <p className="text-sm text-slate-600 mt-1">
-                Khu vực riêng dành cho <span className="font-mono font-semibold text-[#3290D2]">INSPECTOR_ROLE</span> &amp;{" "}
-                <span className="font-mono font-semibold text-[#3290D2]">ARBITRATOR_ROLE</span>.
-              </p>
-            </div>
+            <h1 className="text-4xl font-display font-semibold tracking-tight text-slate-900">Kiểm định.</h1>
 
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="flex items-center gap-1 p-1.5 rounded-full bg-white border border-slate-200/80 self-start">
               <button
                 onClick={() => setTab("qa")}
-                className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors ${
                   tab === "qa" ? "bg-[#3290D2] text-white" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <ShieldCheck className="w-4 h-4" /> Hàng đợi QA ({pendingDevices.length})
+                <ShieldCheck className="w-3.5 h-3.5" /> Chờ duyệt ({pendingDevices.length})
               </button>
               <button
                 onClick={() => setTab("disputes")}
-                className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-colors ${
                   tab === "disputes" ? "bg-[#EB2F33] text-white" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <Gavel className="w-4 h-4" /> Tranh chấp ({disputes.filter((d) => !d.resolved).length})
+                <Gavel className="w-3.5 h-3.5" /> Tranh chấp ({disputes.filter((d) => !d.resolved).length})
               </button>
             </div>
           </div>
 
           {tab === "qa" ? (
             pendingDevices.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-                Tất cả thiết bị đã được kiểm định xong.
+              <div className="rounded-[24px] border border-slate-200/70 bg-white p-12 text-center text-sm text-slate-500">
+                Không có thiết bị chờ kiểm định.
               </div>
             ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {pendingDevices.map((d) => {
                   const cur = getChecklist(d.tokenId);
                   return (
-                    <div key={d.tokenId} className="rounded-2xl border border-[#3290D2]/30 bg-white p-5 space-y-4 shadow-sm">
+                    <div key={d.tokenId} className="rounded-[24px] border border-slate-200/70 bg-white p-6 space-y-5">
                       <div className="flex items-start gap-4">
                         {d.imageUrl && (
                           <img
                             src={resolveAssetUrl(d.imageUrl)}
                             alt={d.name}
-                            className="w-24 h-20 rounded-xl object-cover bg-[#F8FAFC] border border-slate-200 shrink-0"
+                            className="w-24 h-20 rounded-2xl object-cover bg-[#F8FAFC] shrink-0"
                           />
                         )}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
-                            <h3 className="font-display font-bold text-lg text-slate-900 truncate">{d.name}</h3>
+                            <h3 className="font-display font-semibold text-lg text-slate-900 truncate">{d.name}</h3>
                             <StatusBadge label={d.status} />
                           </div>
-                          <p className="text-xs text-slate-600 mt-1">{d.description}</p>
-                          <p className="text-[11px] font-mono text-slate-500 mt-2 break-all">
-                            Chủ máy: {shortAddr(d.owner)} · Serial Hash: {d.serialHash.slice(0, 18)}...
+                          <p className="text-xs text-slate-500 mt-1">{d.description}</p>
+                          <p className="text-[11px] font-mono text-slate-400 mt-2">
+                            {shortAddr(d.owner)} · {d.serialHash.slice(0, 14)}...
                           </p>
                         </div>
                       </div>
 
-                      <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-3.5 space-y-2">
-                        <span className="text-xs font-bold text-slate-800 block">Checklist Kiểm Định 5 Hạng Mục</span>
+                      <div className="rounded-2xl bg-[#F8FAFC] p-4 space-y-2.5">
                         {CHECKLIST_LABELS.map((item) => (
-                          <label key={item.key} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                          <label key={item.key} className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
                             <input
                               type="checkbox"
                               checked={Boolean(cur[item.key])}
@@ -201,34 +194,34 @@ export function InspectorDashboard() {
                         <input
                           value={qaNotes[d.tokenId] || ""}
                           onChange={(e) => setQaNotes({ ...qaNotes, [d.tokenId]: e.target.value })}
-                          placeholder="Ghi chú biên bản kiểm định (lưu lên IPFS)..."
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs mt-1"
+                          placeholder="Ghi chú kiểm định..."
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs mt-1"
                         />
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-100 gap-3">
+                      <div className="flex items-center justify-between pt-1 gap-3">
                         <a
                           href={resolveAssetUrl(d.tokenUri)}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-xs font-mono text-[#3290D2] font-semibold hover:underline inline-flex items-center gap-1"
+                          className="text-xs font-medium text-[#3290D2] hover:underline inline-flex items-center gap-1"
                         >
-                          Xem Metadata IPFS <ExternalLink className="w-3.5 h-3.5" />
+                          Metadata <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                         <div className="flex gap-2">
                           <button
                             disabled={busy}
                             onClick={() => handleInspect(d, false)}
-                            className="px-3.5 py-2 rounded-xl border border-[#EB2F33]/40 text-[#EB2F33] hover:bg-[#FEF2F2] text-xs font-bold inline-flex items-center gap-1"
+                            className="px-4 py-2 rounded-full border border-[#EB2F33]/40 text-[#EB2F33] hover:bg-[#FEF2F2] text-xs font-medium inline-flex items-center gap-1"
                           >
                             <XCircle className="w-3.5 h-3.5" /> Từ chối
                           </button>
                           <button
                             disabled={busy}
                             onClick={() => handleInspect(d, true)}
-                            className="px-4 py-2 rounded-xl bg-[#3290D2] hover:bg-[#2576B0] text-white text-xs font-bold inline-flex items-center gap-1"
+                            className="px-5 py-2 rounded-full bg-[#3290D2] hover:bg-[#2576B0] text-white text-xs font-medium inline-flex items-center gap-1"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Phê duyệt QA
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Phê duyệt
                           </button>
                         </div>
                       </div>
@@ -238,82 +231,82 @@ export function InspectorDashboard() {
               </div>
             )
           ) : disputes.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-              Chưa có vụ tranh chấp nào trên hợp đồng.
+            <div className="rounded-[24px] border border-slate-200/70 bg-white p-12 text-center text-sm text-slate-500">
+              Không có tranh chấp nào.
             </div>
           ) : (
             <div className="space-y-4">
               {disputes.map((disp) => {
                 const pct = awardPct[disp.disputeId] ?? 50;
                 return (
-                  <div key={disp.disputeId} className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 shadow-sm">
+                  <div key={disp.disputeId} className="rounded-[24px] border border-slate-200/70 bg-white p-6 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="font-display font-bold text-lg text-slate-900">
-                          Tranh chấp #{disp.disputeId} · {disp.target === "Rental" ? "Đơn thuê" : "Ký gửi"} #{disp.orderId}
+                        <h3 className="font-display font-semibold text-lg text-slate-900">
+                          Tranh chấp #{disp.disputeId} · #{disp.orderId}
                         </h3>
-                        <p className="text-xs font-mono text-slate-500">
-                          Bên mở khiếu nại: {shortAddr(disp.initiator)} · {disp.order?.device_name || ""}
+                        <p className="text-xs font-mono text-slate-400">
+                          {shortAddr(disp.initiator)} · {disp.order?.device_name || ""}
                         </p>
                       </div>
                       <StatusBadge label={disp.resolved ? "Completed" : "Disputed"} />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono bg-[#F8FAFC] p-4 rounded-xl border border-slate-200">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono bg-[#F8FAFC] p-4 rounded-2xl">
                       <div>
-                        <span className="text-slate-500 block">Bằng chứng Khiếu nại</span>
+                        <span className="text-slate-400 block mb-1">Khiếu nại</span>
                         <a
                           href={resolveAssetUrl(disp.evidenceCid)}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[#EB2F33] font-semibold hover:underline inline-flex items-center gap-1 mt-1"
+                          className="text-[#EB2F33] font-medium hover:underline inline-flex items-center gap-1"
                         >
-                          {disp.evidenceCid.slice(0, 16)}... <ExternalLink className="w-3 h-3" />
+                          Xem tệp <ExternalLink className="w-3 h-3" />
                         </a>
                       </div>
                       <div>
-                        <span className="text-slate-500 block">Bằng chứng Phản hồi</span>
+                        <span className="text-slate-400 block mb-1">Phản hồi</span>
                         {disp.counterEvidenceCid ? (
                           <a
                             href={resolveAssetUrl(disp.counterEvidenceCid)}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-[#3290D2] font-semibold hover:underline inline-flex items-center gap-1 mt-1"
+                            className="text-[#3290D2] font-medium hover:underline inline-flex items-center gap-1"
                           >
-                            {disp.counterEvidenceCid.slice(0, 16)}... <ExternalLink className="w-3 h-3" />
+                            Xem tệp <ExternalLink className="w-3 h-3" />
                           </a>
                         ) : (
-                          <span className="text-slate-400 mt-1 block">Chưa nộp</span>
+                          <span className="text-slate-400">—</span>
                         )}
                       </div>
                       <div>
-                        <span className="text-slate-500 block">Ảnh bàn giao ban đầu</span>
+                        <span className="text-slate-400 block mb-1">Bàn giao</span>
                         {disp.order?.handover_evidence_cid ? (
                           <a
                             href={resolveAssetUrl(disp.order.handover_evidence_cid)}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-[#3290D2] font-semibold hover:underline inline-flex items-center gap-1 mt-1"
+                            className="text-[#3290D2] font-medium hover:underline inline-flex items-center gap-1"
                           >
-                            {disp.order.handover_evidence_cid.slice(0, 16)}... <ExternalLink className="w-3 h-3" />
+                            Xem tệp <ExternalLink className="w-3 h-3" />
                           </a>
                         ) : (
-                          <span className="text-slate-400 mt-1 block">—</span>
+                          <span className="text-slate-400">—</span>
                         )}
                       </div>
                     </div>
 
                     {disp.resolved ? (
-                      <div className="text-xs font-mono text-[#3290D2] font-semibold">
-                        Đã phân xử bởi {shortAddr(disp.resolvedBy)}: {(disp.awardBps / 100).toFixed(0)}% hoàn về Khách hàng.
+                      <div className="text-xs font-mono text-[#3290D2] font-medium">
+                        Đã giải quyết: {(disp.awardBps / 100).toFixed(0)}% hoàn về người thuê/mua.
                       </div>
                     ) : (
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
                         <div className="flex-1">
-                          <div className="flex justify-between text-xs mb-1">
-                            <span className="text-slate-600 font-medium">Tỷ lệ chia tiền ký quỹ</span>
-                            <span className="font-mono font-bold text-[#EB2F33]">
-                              {pct}% Người thuê/mua · {100 - pct}% Chủ máy
+                          <div className="flex justify-between text-xs mb-1.5">
+                            <span className="text-slate-500">Tỷ lệ hoàn tiền</span>
+                            <span className="font-mono font-semibold text-[#EB2F33]">
+                              {pct}% Khách · {100 - pct}% Chủ máy
                             </span>
                           </div>
                           <input
@@ -329,9 +322,9 @@ export function InspectorDashboard() {
                         <button
                           disabled={busy}
                           onClick={() => handleResolve(disp.disputeId)}
-                          className="px-5 py-2.5 rounded-xl bg-[#EB2F33] hover:bg-[#D12327] text-white font-bold text-xs shrink-0"
+                          className="px-5 py-2.5 rounded-full bg-[#EB2F33] hover:bg-[#D12327] text-white font-medium text-xs shrink-0"
                         >
-                          Thi hành Phán quyết On-Chain
+                          Xác nhận phán quyết
                         </button>
                       </div>
                     )}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { isAddress, ZeroAddress } from "ethers";
-import { FastForward, KeyRound, PauseCircle, PlayCircle, Shield, Sliders, TrendingUp, Users, Wallet } from "lucide-react";
+import { FastForward, KeyRound, PauseCircle, PlayCircle, Sliders, TrendingUp, Users, Wallet } from "lucide-react";
 import { PageTransition } from "../components/ui/PageTransition";
 import { RoleGuard } from "../components/ui/RoleGuard";
 import { useToast } from "../context/ToastContext";
@@ -17,7 +17,6 @@ interface AdminOverview {
   ethUsdPrice: number;
   totalRentalVolumeUsd: string;
   totalSaleVolumeUsd: string;
-  demoAccounts: Record<string, string>;
   counts: { devices: number; rentals: number; consignments: number; openDisputes: number };
 }
 
@@ -58,9 +57,9 @@ export function AdminDashboard() {
       await syncBackend();
       await refreshBalances();
       await load();
-      updateToast(id, { type: "success", title: "Thao tác Quản trị thành công!" });
+      updateToast(id, { type: "success", title: "Thành công" });
     } catch (err) {
-      updateToast(id, { type: "error", title: "Thao tác thất bại", description: parseWeb3Error(err) });
+      updateToast(id, { type: "error", title: "Thất bại", description: parseWeb3Error(err) });
     } finally {
       setBusy(false);
     }
@@ -69,7 +68,7 @@ export function AdminDashboard() {
   async function advanceEvmDays(days: number) {
     if (!token) return;
     setBusy(true);
-    const id = pushToast({ type: "pending", title: `Đang tua nhanh thời gian chuỗi thêm ${days} ngày...` });
+    const id = pushToast({ type: "pending", title: `Đang chuyển thêm ${days} ngày...` });
     try {
       const res = await apiFetch<{ blockTimestamp: number }>(
         "/api/admin/evm-time",
@@ -79,11 +78,11 @@ export function AdminDashboard() {
       await load();
       updateToast(id, {
         type: "success",
-        title: `Đã tua thêm ${days} ngày!`,
-        description: `Block time mới: ${new Date(res.blockTimestamp * 1000).toLocaleString("vi-VN")}`,
+        title: `Đã thêm ${days} ngày`,
+        description: new Date(res.blockTimestamp * 1000).toLocaleString("vi-VN"),
       });
     } catch (err) {
-      updateToast(id, { type: "error", title: "Tua thời gian thất bại", description: parseWeb3Error(err) });
+      updateToast(id, { type: "error", title: "Thất bại", description: parseWeb3Error(err) });
     } finally {
       setBusy(false);
     }
@@ -92,190 +91,183 @@ export function AdminDashboard() {
   return (
     <PageTransition>
       <RoleGuard require="admin">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-display font-extrabold text-slate-900">Trung Tâm Quản Trị Chủ Sàn</h1>
-              <p className="text-sm text-slate-600 mt-1">
-                Dành riêng cho <span className="font-mono font-bold text-[#EB2F33]">DEFAULT_ADMIN_ROLE</span> — Quỹ phí
-                Treasury, Phân quyền, Oracle và Tua nhanh thời gian kiểm thử.
-              </p>
-            </div>
+            <h1 className="text-4xl font-display font-semibold tracking-tight text-slate-900">Quản trị.</h1>
             {!token && (
               <button
                 onClick={signIn}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EB2F33] hover:bg-[#D12327] text-white text-sm font-bold"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#EB2F33] hover:bg-[#D12327] text-white text-sm font-medium"
               >
-                <KeyRound className="w-4 h-4" /> Ký SIWE để mở bảng Quản trị
+                <KeyRound className="w-4 h-4" /> Xác thực phiên
               </button>
             )}
           </div>
 
           {!overview ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
-              {token ? "Đang tải dữ liệu quản trị..." : "Vui lòng bấm nút Ký SIWE ở trên để xác thực phiên Chủ sàn."}
+            <div className="rounded-[24px] border border-slate-200/70 bg-white p-10 text-center text-sm text-slate-500">
+              {token ? "Đang tải..." : "Xác thực ví để truy cập bảng điều khiển."}
             </div>
           ) : (
             <>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <span className="text-xs text-slate-500">Quỹ phí sàn (ETH)</span>
-                  <p className="text-2xl font-mono font-bold text-[#3290D2] mt-1">
+                <div className="rounded-[24px] border border-slate-200/70 bg-white p-5">
+                  <span className="text-xs text-slate-400">Quỹ ETH</span>
+                  <p className="text-2xl font-mono font-semibold text-[#3290D2] mt-1">
                     {Number(overview.treasuryEth).toFixed(4)}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <span className="text-xs text-slate-500">Quỹ phí sàn (VUSD)</span>
-                  <p className="text-2xl font-mono font-bold text-[#3290D2] mt-1">
+                <div className="rounded-[24px] border border-slate-200/70 bg-white p-5">
+                  <span className="text-xs text-slate-400">Quỹ VUSD</span>
+                  <p className="text-2xl font-mono font-semibold text-[#3290D2] mt-1">
                     {Number(overview.treasuryVusd).toFixed(2)}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <span className="text-xs text-slate-500">Thiết bị / Tổng đơn</span>
-                  <p className="text-2xl font-mono font-bold text-slate-900 mt-1">
+                <div className="rounded-[24px] border border-slate-200/70 bg-white p-5">
+                  <span className="text-xs text-slate-400">Thiết bị / Đơn hàng</span>
+                  <p className="text-2xl font-mono font-semibold text-slate-900 mt-1">
                     {overview.counts.devices} / {overview.counts.rentals + overview.counts.consignments}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <span className="text-xs text-slate-500">Tranh chấp đang mở</span>
-                  <p className="text-2xl font-mono font-bold text-[#EB2F33] mt-1">{overview.counts.openDisputes}</p>
+                <div className="rounded-[24px] border border-slate-200/70 bg-white p-5">
+                  <span className="text-xs text-slate-400">Tranh chấp mở</span>
+                  <p className="text-2xl font-mono font-semibold text-[#EB2F33] mt-1">{overview.counts.openDisputes}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-sm">
-                  <h2 className="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
-                    <Wallet className="w-5 h-5 text-[#3290D2]" /> Quỹ Treasury &amp; Ngắt khẩn cấp
-                  </h2>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      disabled={busy || Number(overview.treasuryEth) === 0}
-                      onClick={() =>
-                        runTx("Đang rút phí ETH...", async () => {
-                          await (await getContractSet(signer!).escrow.withdrawTreasury(ZeroAddress, account)).wait();
-                        })
-                      }
-                      className="px-4 py-2 rounded-xl bg-[#3290D2] hover:bg-[#2576B0] disabled:opacity-40 text-white font-bold text-xs"
-                    >
-                      Rút phí ETH
-                    </button>
-                    <button
-                      disabled={busy || Number(overview.treasuryVusd) === 0}
-                      onClick={() =>
-                        runTx("Đang rút phí VUSD...", async () => {
-                          await (
-                            await getContractSet(signer!).escrow.withdrawTreasury(DEPLOYED.contracts.VaultUSD, account)
-                          ).wait();
-                        })
-                      }
-                      className="px-4 py-2 rounded-xl bg-[#3290D2] hover:bg-[#2576B0] disabled:opacity-40 text-white font-bold text-xs"
-                    >
-                      Rút phí VUSD
-                    </button>
-                    <button
-                      disabled={busy}
-                      onClick={() =>
-                        runTx(overview.paused ? "Đang mở lại sàn..." : "Đang tạm dừng khẩn cấp...", async () => {
-                          const { escrow } = getContractSet(signer!);
-                          await (overview.paused ? await escrow.unpause() : await escrow.pause()).wait();
-                        })
-                      }
-                      className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 ${
-                        overview.paused
-                          ? "bg-[#EBF5FC] text-[#3290D2] border border-[#3290D2]/40"
-                          : "bg-[#FEF2F2] text-[#EB2F33] border border-[#EB2F33]/40"
-                      }`}
-                    >
-                      {overview.paused ? <PlayCircle className="w-4 h-4" /> : <PauseCircle className="w-4 h-4" />}
-                      {overview.paused ? "Mở lại hợp đồng" : "Tạm dừng khẩn cấp (Pause)"}
-                    </button>
+                <div className="rounded-[28px] border border-slate-200/70 bg-white p-7 space-y-6">
+                  <div className="space-y-4">
+                    <h2 className="font-display font-semibold text-lg text-slate-900 flex items-center gap-2">
+                      <Wallet className="w-5 h-5 text-[#3290D2]" /> Ngân quỹ &amp; Trạng thái
+                    </h2>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        disabled={busy || Number(overview.treasuryEth) === 0}
+                        onClick={() =>
+                          runTx("Đang rút ETH...", async () => {
+                            await (await getContractSet(signer!).escrow.withdrawTreasury(ZeroAddress, account)).wait();
+                          })
+                        }
+                        className="px-4 py-2 rounded-full bg-[#3290D2] hover:bg-[#2576B0] disabled:opacity-40 text-white font-medium text-xs"
+                      >
+                        Rút ETH
+                      </button>
+                      <button
+                        disabled={busy || Number(overview.treasuryVusd) === 0}
+                        onClick={() =>
+                          runTx("Đang rút VUSD...", async () => {
+                            await (
+                              await getContractSet(signer!).escrow.withdrawTreasury(DEPLOYED.contracts.VaultUSD, account)
+                            ).wait();
+                          })
+                        }
+                        className="px-4 py-2 rounded-full bg-[#3290D2] hover:bg-[#2576B0] disabled:opacity-40 text-white font-medium text-xs"
+                      >
+                        Rút VUSD
+                      </button>
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          runTx(overview.paused ? "Đang mở lại..." : "Đang tạm dừng...", async () => {
+                            const { escrow } = getContractSet(signer!);
+                            await (overview.paused ? await escrow.unpause() : await escrow.pause()).wait();
+                          })
+                        }
+                        className={`px-4 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5 ${
+                          overview.paused
+                            ? "bg-[#EBF5FC] text-[#3290D2]"
+                            : "bg-[#FEF2F2] text-[#EB2F33]"
+                        }`}
+                      >
+                        {overview.paused ? <PlayCircle className="w-4 h-4" /> : <PauseCircle className="w-4 h-4" />}
+                        {overview.paused ? "Kích hoạt lại" : "Tạm dừng"}
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 space-y-3">
-                    <h3 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                      <Sliders className="w-4 h-4 text-[#3290D2]" /> Biểu phí nền tảng (bps, 100 = 1%)
+                  <div className="pt-5 border-t border-slate-100 space-y-3">
+                    <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+                      <Sliders className="w-4 h-4 text-[#3290D2]" /> Biểu phí (bps)
                     </h3>
                     <div className="grid grid-cols-2 gap-3 text-xs">
                       <div>
-                        <label className="text-slate-500">Phí thuê (bps)</label>
+                        <label className="text-slate-500">Phí thuê</label>
                         <input
                           value={rentalBps}
                           onChange={(e) => setRentalBps(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 mt-1 font-mono"
+                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 mt-1 font-mono"
                         />
                       </div>
                       <div>
-                        <label className="text-slate-500">Phí mua ký gửi (bps)</label>
+                        <label className="text-slate-500">Phí bán</label>
                         <input
                           value={saleBps}
                           onChange={(e) => setSaleBps(e.target.value)}
-                          className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 mt-1 font-mono"
+                          className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 mt-1 font-mono"
                         />
                       </div>
                     </div>
                     <button
                       disabled={busy}
                       onClick={() =>
-                        runTx("Đang cập nhật biểu phí...", async () => {
+                        runTx("Đang cập nhật phí...", async () => {
                           await (await getContractSet(signer!).escrow.setFees(Number(rentalBps), Number(saleBps))).wait();
                         })
                       }
-                      className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800"
+                      className="px-5 py-2 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-800"
                     >
-                      Lưu cấu hình phí
+                      Lưu phí
                     </button>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 space-y-2.5">
-                    <h3 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                      <FastForward className="w-4 h-4 text-[#EB2F33]" /> Tua nhanh thời gian Hardhat (Kiểm thử trễ hạn)
+                  <div className="pt-5 border-t border-slate-100 space-y-3">
+                    <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+                      <FastForward className="w-4 h-4 text-[#EB2F33]" /> Thời gian mạng
                     </h3>
-                    <p className="text-xs text-slate-500">
-                      Dùng để test logic phạt trả máy trễ hạn hoặc hết hạn bảo hành 3 ngày ngay lập tức.
-                    </p>
                     <div className="flex gap-2">
                       <button
                         disabled={busy}
                         onClick={() => advanceEvmDays(1)}
-                        className="px-4 py-2 rounded-xl bg-[#EBF5FC] text-[#3290D2] hover:bg-[#3290D2] hover:text-white text-xs font-bold transition-colors"
+                        className="px-4 py-2 rounded-full bg-[#EBF5FC] text-[#3290D2] hover:bg-[#3290D2] hover:text-white text-xs font-medium transition-colors"
                       >
-                        +1 Ngày EVM
+                        +1 Ngày
                       </button>
                       <button
                         disabled={busy}
                         onClick={() => advanceEvmDays(3)}
-                        className="px-4 py-2 rounded-xl bg-[#FEF2F2] text-[#EB2F33] hover:bg-[#EB2F33] hover:text-white text-xs font-bold transition-colors"
+                        className="px-4 py-2 rounded-full bg-[#FEF2F2] text-[#EB2F33] hover:bg-[#EB2F33] hover:text-white text-xs font-medium transition-colors"
                       >
-                        +3 Ngày EVM
+                        +3 Ngày
                       </button>
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-sm">
+                <div className="rounded-[28px] border border-slate-200/70 bg-white p-7 space-y-6">
                   <div className="space-y-3">
-                    <h2 className="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
-                      <Users className="w-5 h-5 text-[#3290D2]" /> Quản lý Phân quyền On-Chain
+                    <h2 className="font-display font-semibold text-lg text-slate-900 flex items-center gap-2">
+                      <Users className="w-5 h-5 text-[#3290D2]" /> Phân quyền
                     </h2>
                     <input
                       value={targetAddr}
                       onChange={(e) => setTargetAddr(e.target.value)}
-                      placeholder="Nhập địa chỉ ví 0x..."
-                      className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-mono text-slate-900"
+                      placeholder="Địa chỉ ví 0x..."
+                      className="w-full rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-xs font-mono text-slate-900"
                     />
                     <div className="flex flex-wrap gap-2">
                       <select
                         value={roleType}
                         onChange={(e) => setRoleType(e.target.value as "inspector" | "arbitrator")}
-                        className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs text-slate-900 font-semibold"
+                        className="rounded-full border border-slate-200 bg-[#F8FAFC] px-4 py-2 text-xs text-slate-900 font-medium"
                       >
-                        <option value="inspector">INSPECTOR_ROLE (Kiểm định)</option>
-                        <option value="arbitrator">ARBITRATOR_ROLE (Trọng tài)</option>
+                        <option value="inspector">Kiểm định viên</option>
+                        <option value="arbitrator">Trọng tài</option>
                       </select>
                       <button
                         disabled={busy || !isAddress(targetAddr)}
                         onClick={() =>
-                          runTx(`Đang cấp quyền ${roleType.toUpperCase()}...`, async () => {
+                          runTx("Đang cấp quyền...", async () => {
                             const { passport, escrow } = getContractSet(signer!);
                             if (roleType === "inspector") {
                               const r1 = await passport.INSPECTOR_ROLE();
@@ -288,14 +280,14 @@ export function AdminDashboard() {
                             }
                           })
                         }
-                        className="px-4 py-2 rounded-xl bg-[#3290D2] hover:bg-[#2576B0] disabled:opacity-40 text-white text-xs font-bold"
+                        className="px-4 py-2 rounded-full bg-[#3290D2] hover:bg-[#2576B0] disabled:opacity-40 text-white text-xs font-medium"
                       >
                         Cấp quyền
                       </button>
                       <button
                         disabled={busy || !isAddress(targetAddr)}
                         onClick={() =>
-                          runTx(`Đang thu hồi quyền ${roleType.toUpperCase()}...`, async () => {
+                          runTx("Đang thu hồi...", async () => {
                             const { passport, escrow } = getContractSet(signer!);
                             if (roleType === "inspector") {
                               const r1 = await passport.INSPECTOR_ROLE();
@@ -308,48 +300,36 @@ export function AdminDashboard() {
                             }
                           })
                         }
-                        className="px-4 py-2 rounded-xl border border-[#EB2F33]/40 text-[#EB2F33] hover:bg-[#FEF2F2] disabled:opacity-40 text-xs font-bold"
+                        className="px-4 py-2 rounded-full border border-[#EB2F33]/40 text-[#EB2F33] hover:bg-[#FEF2F2] disabled:opacity-40 text-xs font-medium"
                       >
                         Thu hồi
                       </button>
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 space-y-3">
-                    <h3 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                      <TrendingUp className="w-4 h-4 text-[#3290D2]" /> Cập nhật Tỷ giá Oracle ETH/USD
+                  <div className="pt-5 border-t border-slate-100 space-y-3">
+                    <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+                      <TrendingUp className="w-4 h-4 text-[#3290D2]" /> Tỷ giá ETH / USD
                     </h3>
                     <div className="flex gap-2">
                       <input
                         value={oraclePrice}
                         onChange={(e) => setOraclePrice(e.target.value)}
-                        className="flex-1 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-sm font-mono"
+                        className="flex-1 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm font-mono"
                       />
                       <button
                         disabled={busy}
                         onClick={() =>
-                          runTx("Đang cập nhật tỷ giá Oracle...", async () => {
+                          runTx("Đang cập nhật tỷ giá...", async () => {
                             const val = BigInt(Math.round(Number(oraclePrice) * 1e8));
                             await (await getContractSet(signer!).feed.updateAnswer(val)).wait();
                           })
                         }
-                        className="px-4 py-2 rounded-xl bg-[#EB2F33] hover:bg-[#D12327] text-white text-xs font-bold"
+                        className="px-5 py-2.5 rounded-full bg-[#EB2F33] hover:bg-[#D12327] text-white text-xs font-medium"
                       >
-                        Cập nhật giá
+                        Cập nhật
                       </button>
                     </div>
-                  </div>
-
-                  <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-3 text-[11px] font-mono text-slate-600 space-y-1">
-                    <div className="flex items-center gap-1 text-slate-900 font-bold">
-                      <Shield className="w-3.5 h-3.5 text-[#EB2F33]" /> Danh sách ví mặc định khi Deploy
-                    </div>
-                    {Object.entries(overview.demoAccounts).map(([k, v]) => (
-                      <div key={k} className="flex justify-between">
-                        <span className="uppercase">{k}:</span>
-                        <span className="text-slate-800">{v}</span>
-                      </div>
-                    ))}
                   </div>
                 </div>
               </div>

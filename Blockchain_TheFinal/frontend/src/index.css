@@ -3,19 +3,21 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
   body {
     background-color: #F8FAFC;
     color: #0F172A;
-    background-image:
-      radial-gradient(ellipse 75% 45% at 50% -15%, rgba(50, 144, 210, 0.12), transparent),
-      radial-gradient(ellipse 50% 35% at 95% 15%, rgba(235, 47, 51, 0.06), transparent);
-    background-attachment: fixed;
   }
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -24,7 +26,7 @@
 
 ::-webkit-scrollbar-thumb {
   background: #CBD5E1;
-  border-radius: 4px;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
