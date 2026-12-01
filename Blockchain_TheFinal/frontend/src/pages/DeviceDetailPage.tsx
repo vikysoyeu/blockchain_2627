@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { MaxUint256, parseEther, ZeroAddress } from "ethers";
-import { Award, Calendar, CheckCircle2, ExternalLink, Heart, Lock, PlusCircle, ShieldCheck, ShoppingBag } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Award, Calendar, CheckCircle2, ExternalLink, Heart, Lock, PlusCircle, ShieldCheck, ShoppingBag } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { PageTransition } from "../components/ui/PageTransition";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { useToast } from "../context/ToastContext";
@@ -157,10 +157,17 @@ export function DeviceDetailPage() {
 
   return (
     <PageTransition>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <Link
+          to="/marketplace"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200/80 bg-white text-xs font-medium text-slate-600 hover:text-slate-900 hover-lift-sm"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Cửa hàng
+        </Link>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-7 space-y-6">
-            <div className="rounded-[28px] border border-slate-200/70 bg-white overflow-hidden">
+            <div className="rounded-[28px] border border-slate-200/75 bg-white overflow-hidden hover-lift">
               <img
                 src={resolveAssetUrl(device.imageUrl)}
                 alt={device.name}
@@ -168,7 +175,7 @@ export function DeviceDetailPage() {
               />
             </div>
 
-            <div className="rounded-[28px] border border-slate-200/70 bg-white p-7 space-y-6">
+            <div className="rounded-[28px] border border-slate-200/75 bg-white p-7 space-y-6 hover-lift">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <StatusBadge label={device.status} />
@@ -210,7 +217,7 @@ export function DeviceDetailPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {Object.entries(device.specs).map(([k, v]) => (
-                  <div key={k} className="rounded-2xl bg-[#F8FAFC] p-3.5">
+                  <div key={k} className="rounded-2xl bg-[#F8FAFC] border border-slate-200/50 p-3.5 hover-lift-sm">
                     <span className="text-[11px] text-slate-400 font-medium">{k}</span>
                     <p className="text-xs font-semibold text-slate-900 mt-1">{v}</p>
                   </div>
@@ -237,7 +244,7 @@ export function DeviceDetailPage() {
             </div>
 
             {inspectionReport?.checklist && (
-              <div className="rounded-[28px] border border-slate-200/70 bg-white p-7 space-y-4">
+              <div className="rounded-[28px] border border-slate-200/75 bg-white p-7 space-y-4 hover-lift">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-display font-semibold text-lg text-slate-900 flex items-center gap-2">
                     <ShieldCheck className="w-5 h-5 text-[#3290D2]" /> Chứng nhận kiểm định
@@ -257,7 +264,7 @@ export function DeviceDetailPage() {
                     return (
                       <div
                         key={item.key}
-                        className="flex items-center gap-2.5 text-xs px-4 py-3 rounded-2xl bg-[#F8FAFC]"
+                        className="flex items-center gap-2.5 text-xs px-4 py-3 rounded-2xl bg-[#F8FAFC] border border-slate-200/50 hover-lift-sm"
                       >
                         <CheckCircle2 className={`w-4 h-4 shrink-0 ${ok ? "text-[#3290D2]" : "text-slate-300"}`} />
                         <span className={ok ? "text-slate-800 font-medium" : "text-slate-400"}>{item.label}</span>
@@ -273,7 +280,7 @@ export function DeviceDetailPage() {
               </div>
             )}
 
-            <div className="rounded-[28px] border border-slate-200/70 bg-white p-7">
+            <div className="rounded-[28px] border border-slate-200/75 bg-white p-7 hover-lift">
               <h2 className="font-display font-semibold text-lg text-slate-900 mb-4">Lịch sử thiết bị</h2>
               {activity.length === 0 ? (
                 <p className="text-xs text-slate-400">Chưa có giao dịch.</p>
@@ -282,7 +289,7 @@ export function DeviceDetailPage() {
                   {activity.map((ev) => (
                     <div
                       key={ev.id}
-                      className="flex items-center justify-between text-xs py-3 px-4 rounded-2xl bg-[#F8FAFC]"
+                      className="flex items-center justify-between text-xs py-3 px-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/40 hover-lift-sm"
                     >
                       <div>
                         <span className="font-medium text-[#3290D2]">{EVENT_VI[ev.event_name] ?? ev.event_name}</span>
@@ -297,7 +304,7 @@ export function DeviceDetailPage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="sticky top-20 rounded-[28px] border border-slate-200/70 bg-white p-7 space-y-6 shadow-sm">
+            <div className="sticky top-20 rounded-[28px] border border-slate-200/75 bg-white p-7 space-y-6 hover-lift">
               {device.status !== "Verified" ? (
                 <div className="text-center py-8 space-y-2">
                   <ShieldCheck className="w-9 h-9 text-[#3290D2] mx-auto" />
@@ -336,7 +343,7 @@ export function DeviceDetailPage() {
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         onClick={() => setPayWithEth(true)}
-                        className={`py-2.5 px-3 rounded-2xl border text-xs font-medium transition-colors ${
+                        className={`py-2.5 px-3 rounded-2xl border text-xs font-medium transition-all hover-lift-sm ${
                           payWithEth
                             ? "border-[#3290D2] bg-[#EBF5FC] text-[#1D6FA8]"
                             : "border-slate-200 bg-[#F8FAFC] text-slate-600"
@@ -346,7 +353,7 @@ export function DeviceDetailPage() {
                       </button>
                       <button
                         onClick={() => setPayWithEth(false)}
-                        className={`py-2.5 px-3 rounded-2xl border text-xs font-medium transition-colors ${
+                        className={`py-2.5 px-3 rounded-2xl border text-xs font-medium transition-all hover-lift-sm ${
                           !payWithEth
                             ? "border-[#3290D2] bg-[#EBF5FC] text-[#1D6FA8]"
                             : "border-slate-200 bg-[#F8FAFC] text-slate-600"
@@ -414,7 +421,7 @@ export function DeviceDetailPage() {
                         <button
                           disabled={busy}
                           onClick={handleRent}
-                          className="w-full py-3.5 rounded-full bg-[#EB2F33] hover:bg-[#D12327] disabled:opacity-50 text-white font-medium text-sm transition-colors"
+                          className="w-full py-3.5 rounded-full bg-[#EB2F33] hover:bg-[#D12327] disabled:opacity-50 text-white font-medium text-sm transition-all hover:scale-[1.01]"
                         >
                           {busy ? "Đang xử lý..." : account ? "Đặt thuê ngay" : "Kết nối ví"}
                         </button>
@@ -451,7 +458,7 @@ export function DeviceDetailPage() {
                         <button
                           disabled={busy}
                           onClick={handleBuyout}
-                          className="w-full py-3.5 rounded-full bg-[#EB2F33] hover:bg-[#D12327] disabled:opacity-50 text-white font-medium text-sm transition-colors"
+                          className="w-full py-3.5 rounded-full bg-[#EB2F33] hover:bg-[#D12327] disabled:opacity-50 text-white font-medium text-sm transition-all hover:scale-[1.01]"
                         >
                           {busy ? "Đang xử lý..." : account ? "Mua ngay" : "Kết nối ví"}
                         </button>

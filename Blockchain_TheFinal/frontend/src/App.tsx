@@ -1,5 +1,6 @@
 import { AnimatePresence } from "framer-motion";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { AmbientBackground } from "./components/layout/AmbientBackground";
 import { Navbar } from "./components/layout/Navbar";
 import { ToastProvider } from "./context/ToastContext";
 import { Web3Provider } from "./context/Web3Context";
@@ -37,12 +38,13 @@ export default function App() {
     <BrowserRouter>
       <ToastProvider>
         <Web3Provider>
-          <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+          <div className="relative min-h-screen flex flex-col">
+            <AmbientBackground />
             <Navbar />
             <main className="flex-1">
               <AnimatedRoutes />
             </main>
-            <footer className="border-t border-slate-200/70 bg-white/70 py-6 text-center text-xs text-slate-400">
+            <footer className="border-t border-slate-200/70 bg-white/70 backdrop-blur-md py-6 text-center text-xs text-slate-400">
               © 2026 VoltVault.
             </footer>
           </div>

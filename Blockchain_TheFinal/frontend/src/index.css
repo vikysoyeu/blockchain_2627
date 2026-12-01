@@ -12,7 +12,66 @@
   body {
     background-color: #F8FAFC;
     color: #0F172A;
+    overflow-x: hidden;
   }
+}
+
+@layer utilities {
+  .hover-lift {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 36px -14px rgba(50, 144, 210, 0.2), 0 8px 16px -8px rgba(15, 23, 42, 0.06);
+    border-color: rgba(50, 144, 210, 0.38);
+  }
+
+  .hover-lift-sm {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.24s ease;
+  }
+  .hover-lift-sm:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px -10px rgba(50, 144, 210, 0.16);
+    border-color: rgba(50, 144, 210, 0.32);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@keyframes ambientFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(32px, -24px, 0) scale(1.06);
+  }
+}
+
+@keyframes ambientFloatReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-28px, 24px, 0) scale(1.05);
+  }
+}
+
+.animate-ambient {
+  animation: ambientFloat 16s ease-in-out infinite;
+}
+
+.animate-ambient-reverse {
+  animation: ambientFloatReverse 20s ease-in-out infinite;
 }
 
 ::-webkit-scrollbar {

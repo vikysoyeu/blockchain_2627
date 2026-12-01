@@ -158,7 +158,7 @@ export function InspectorDashboard() {
                 {pendingDevices.map((d) => {
                   const cur = getChecklist(d.tokenId);
                   return (
-                    <div key={d.tokenId} className="rounded-[24px] border border-slate-200/70 bg-white p-6 space-y-5">
+                    <div key={d.tokenId} className="rounded-[24px] border border-slate-200/75 bg-white p-6 space-y-5 hover-lift">
                       <div className="flex items-start gap-4">
                         {d.imageUrl && (
                           <img
@@ -239,7 +239,7 @@ export function InspectorDashboard() {
               {disputes.map((disp) => {
                 const pct = awardPct[disp.disputeId] ?? 50;
                 return (
-                  <div key={disp.disputeId} className="rounded-[24px] border border-slate-200/70 bg-white p-6 space-y-4">
+                  <div key={disp.disputeId} className="rounded-[24px] border border-slate-200/75 bg-white p-6 space-y-4 hover-lift">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <h3 className="font-display font-semibold text-lg text-slate-900">

@@ -28,6 +28,10 @@ export function ActivityPage() {
   const eventTypes = ["ALL", ...Array.from(new Set(logs.map((l) => l.event_name)))];
   const visible = filter === "ALL" ? logs : logs.filter((l) => l.event_name === filter);
 
+  const rentalCount = logs.filter((l) => l.event_name.startsWith("Rental")).length;
+  const consignmentCount = logs.filter((l) => l.event_name.startsWith("Consignment")).length;
+  const verifyCount = logs.filter((l) => l.event_name === "DeviceVerified").length;
+
   return (
     <PageTransition>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
@@ -35,10 +39,29 @@ export function ActivityPage() {
           <h1 className="text-4xl font-display font-semibold tracking-tight text-slate-900">Giao dịch.</h1>
           <button
             onClick={load}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200/80 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200/80 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 hover-lift-sm"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Làm mới
           </button>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="rounded-[24px] border border-slate-200/75 bg-white p-5 hover-lift-sm">
+            <span className="text-xs text-slate-400">Tổng sự kiện</span>
+            <p className="text-2xl font-mono font-semibold text-slate-900 mt-1">{logs.length}</p>
+          </div>
+          <div className="rounded-[24px] border border-slate-200/75 bg-white p-5 hover-lift-sm">
+            <span className="text-xs text-slate-400">Giao dịch thuê</span>
+            <p className="text-2xl font-mono font-semibold text-[#3290D2] mt-1">{rentalCount}</p>
+          </div>
+          <div className="rounded-[24px] border border-slate-200/75 bg-white p-5 hover-lift-sm">
+            <span className="text-xs text-slate-400">Giao dịch mua</span>
+            <p className="text-2xl font-mono font-semibold text-[#EB2F33] mt-1">{consignmentCount}</p>
+          </div>
+          <div className="rounded-[24px] border border-slate-200/75 bg-white p-5 hover-lift-sm">
+            <span className="text-xs text-slate-400">Đã kiểm định</span>
+            <p className="text-2xl font-mono font-semibold text-slate-900 mt-1">{verifyCount}</p>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -49,7 +72,7 @@ export function ActivityPage() {
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 filter === ev
                   ? "bg-[#3290D2] text-white"
-                  : "bg-white border border-slate-200/80 text-slate-600 hover:text-slate-900"
+                  : "bg-white border border-slate-200/80 text-slate-600 hover:text-slate-900 hover-lift-sm"
               }`}
             >
               {ev === "ALL" ? "Tất cả" : EVENT_VI[ev] ?? ev}
@@ -57,7 +80,7 @@ export function ActivityPage() {
           ))}
         </div>
 
-        <div className="rounded-[24px] border border-slate-200/70 bg-white overflow-hidden">
+        <div className="rounded-[28px] border border-slate-200/75 bg-white overflow-hidden hover-lift">
           {loading ? (
             <div className="p-10 text-center text-sm text-slate-500">Đang tải...</div>
           ) : visible.length === 0 ? (
@@ -76,7 +99,7 @@ export function ActivityPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {visible.map((ev) => (
-                    <tr key={ev.id} className="hover:bg-[#F8FAFC]/60 transition-colors">
+                    <tr key={ev.id} className="hover:bg-[#EBF5FC]/40 transition-colors">
                       <td className="py-3.5 px-5 font-medium text-[#3290D2]">{EVENT_VI[ev.event_name] ?? ev.event_name}</td>
                       <td className="py-3.5 px-5 font-mono">
                         {ev.token_id !== null ? (

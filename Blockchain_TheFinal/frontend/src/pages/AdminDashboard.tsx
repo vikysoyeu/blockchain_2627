@@ -111,32 +111,32 @@ export function AdminDashboard() {
           ) : (
             <>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="rounded-[24px] border border-slate-200/70 bg-white p-5">
+                <div className="rounded-[24px] border border-slate-200/75 bg-white p-5 hover-lift-sm">
                   <span className="text-xs text-slate-400">Quỹ ETH</span>
                   <p className="text-2xl font-mono font-semibold text-[#3290D2] mt-1">
                     {Number(overview.treasuryEth).toFixed(4)}
                   </p>
                 </div>
-                <div className="rounded-[24px] border border-slate-200/70 bg-white p-5">
+                <div className="rounded-[24px] border border-slate-200/75 bg-white p-5 hover-lift-sm">
                   <span className="text-xs text-slate-400">Quỹ VUSD</span>
                   <p className="text-2xl font-mono font-semibold text-[#3290D2] mt-1">
                     {Number(overview.treasuryVusd).toFixed(2)}
                   </p>
                 </div>
-                <div className="rounded-[24px] border border-slate-200/70 bg-white p-5">
+                <div className="rounded-[24px] border border-slate-200/75 bg-white p-5 hover-lift-sm">
                   <span className="text-xs text-slate-400">Thiết bị / Đơn hàng</span>
                   <p className="text-2xl font-mono font-semibold text-slate-900 mt-1">
                     {overview.counts.devices} / {overview.counts.rentals + overview.counts.consignments}
                   </p>
                 </div>
-                <div className="rounded-[24px] border border-slate-200/70 bg-white p-5">
+                <div className="rounded-[24px] border border-slate-200/75 bg-white p-5 hover-lift-sm">
                   <span className="text-xs text-slate-400">Tranh chấp mở</span>
                   <p className="text-2xl font-mono font-semibold text-[#EB2F33] mt-1">{overview.counts.openDisputes}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="rounded-[28px] border border-slate-200/70 bg-white p-7 space-y-6">
+                <div className="rounded-[28px] border border-slate-200/75 bg-white p-7 space-y-6 hover-lift">
                   <div className="space-y-4">
                     <h2 className="font-display font-semibold text-lg text-slate-900 flex items-center gap-2">
                       <Wallet className="w-5 h-5 text-[#3290D2]" /> Ngân quỹ &amp; Trạng thái
@@ -244,7 +244,7 @@ export function AdminDashboard() {
                   </div>
                 </div>
 
-                <div className="rounded-[28px] border border-slate-200/70 bg-white p-7 space-y-6">
+                <div className="rounded-[28px] border border-slate-200/75 bg-white p-7 space-y-6 hover-lift">
                   <div className="space-y-3">
                     <h2 className="font-display font-semibold text-lg text-slate-900 flex items-center gap-2">
                       <Users className="w-5 h-5 text-[#3290D2]" /> Phân quyền

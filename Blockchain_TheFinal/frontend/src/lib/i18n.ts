@@ -1,3 +1,12 @@
+export const DEVICE_CATEGORIES = [
+  "Laptop",
+  "Điện thoại",
+  "Máy ảnh & Quay phim",
+  "Âm thanh",
+  "Tablet & Thiết bị đeo",
+  "Flycam, XR & Workstation",
+] as const;
+
 export const STATUS_VI: Record<string, string> = {
   Verified: "Đã kiểm định",
   Pending: "Chờ kiểm định",

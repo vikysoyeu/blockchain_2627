@@ -10,7 +10,7 @@ import { useToast } from "../context/ToastContext";
 import { useWeb3 } from "../context/Web3Context";
 import { apiFetch, formatTokenAmount, resolveAssetUrl, shortAddr } from "../lib/api";
 import { DEPLOYED, getContractSet, parseWeb3Error } from "../lib/contracts";
-import { MODE_VI } from "../lib/i18n";
+import { DEVICE_CATEGORIES, MODE_VI } from "../lib/i18n";
 import { ConsignmentOrder, Device, RentalOrder } from "../types";
 
 export function LessorDashboard() {
@@ -218,7 +218,7 @@ export function LessorDashboard() {
             </button>
           </div>
 
-          <div className="rounded-[24px] border border-slate-200/70 bg-white p-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="rounded-[24px] border border-slate-200/75 bg-white p-6 flex flex-wrap items-center justify-between gap-4 hover-lift">
             <div className="flex items-center gap-3.5">
               <div className="w-10 h-10 rounded-2xl bg-[#EBF5FC] text-[#3290D2] flex items-center justify-center">
                 <Wallet className="w-5 h-5" />
@@ -260,7 +260,7 @@ export function LessorDashboard() {
             <h2 className="text-xl font-display font-semibold text-slate-900">Thiết bị ({devices.length})</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {devices.map((d) => (
-                <div key={d.tokenId} className="rounded-[24px] border border-slate-200/70 bg-white p-5 space-y-4">
+                <div key={d.tokenId} className="rounded-[24px] border border-slate-200/75 bg-white p-5 space-y-4 hover-lift">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
                       {d.imageUrl && (
@@ -336,7 +336,7 @@ export function LessorDashboard() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {rentals.map((r) => (
-                <div key={`r-${r.order_id}`} className="rounded-[24px] border border-slate-200/70 bg-white p-6 space-y-4">
+                <div key={`r-${r.order_id}`} className="rounded-[24px] border border-slate-200/75 bg-white p-6 space-y-4 hover-lift">
                   <div className="flex justify-between items-start">
                     <div>
                       <h3 className="font-display font-semibold text-slate-900">
@@ -413,7 +413,7 @@ export function LessorDashboard() {
               ))}
 
               {consignments.map((c) => (
-                <div key={`c-${c.order_id}`} className="rounded-[24px] border border-slate-200/70 bg-white p-6 space-y-2">
+                <div key={`c-${c.order_id}`} className="rounded-[24px] border border-slate-200/75 bg-white p-6 space-y-2 hover-lift">
                   <div className="flex justify-between items-start">
                     <div>
                       <h3 className="font-display font-semibold text-slate-900">
@@ -444,7 +444,7 @@ export function LessorDashboard() {
                   onChange={(e) => setRegForm({ ...regForm, category: e.target.value })}
                   className="rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-3 text-sm text-slate-900"
                 >
-                  {["Laptop", "Máy ảnh", "Kính XR / VR", "Workstation GPU", "Flycam", "Tablet"].map((c) => (
+                  {DEVICE_CATEGORIES.map((c) => (
                     <option key={c}>{c}</option>
                   ))}
                 </select>
